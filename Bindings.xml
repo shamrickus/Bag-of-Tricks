@@ -1,0 +1,59 @@
+<Bindings>
+  <Binding name="MACROMIND_TOGGLE" header="MACROMIND" category="BINDING_HEADER_MACROMIND">
+    Macromind_ToggleWindow()
+  </Binding>
+  <Binding name="MACROMIND_SET_1" category="BINDING_HEADER_MACROMIND">
+    Macromind_CaptureTargetToSlot(1)
+  </Binding>
+  <Binding name="MACROMIND_SET_2" category="BINDING_HEADER_MACROMIND">
+    Macromind_CaptureTargetToSlot(2)
+  </Binding>
+  <Binding name="MACROMIND_SET_3" category="BINDING_HEADER_MACROMIND">
+    Macromind_CaptureTargetToSlot(3)
+  </Binding>
+  <Binding name="MACROMIND_SET_4" category="BINDING_HEADER_MACROMIND">
+    Macromind_CaptureTargetToSlot(4)
+  </Binding>
+  <Binding name="MACROMIND_SET_5" category="BINDING_HEADER_MACROMIND">
+    Macromind_CaptureTargetToSlot(5)
+  </Binding>
+  <Binding name="MACROMIND_SET_6" category="BINDING_HEADER_MACROMIND">
+    Macromind_CaptureTargetToSlot(6)
+  </Binding>
+  <Binding name="MACROMIND_SET_7" category="BINDING_HEADER_MACROMIND">
+    Macromind_CaptureTargetToSlot(7)
+  </Binding>
+  <Binding name="MACROMIND_SET_8" category="BINDING_HEADER_MACROMIND">
+    Macromind_CaptureTargetToSlot(8)
+  </Binding>
+  <Binding name="MACROMIND_SET_9" category="BINDING_HEADER_MACROMIND">
+    Macromind_CaptureTargetToSlot(9)
+  </Binding>
+  <Binding name="MACROMIND_SET_10" category="BINDING_HEADER_MACROMIND">
+    Macromind_CaptureTargetToSlot(10)
+  </Binding>
+  <Binding name="MACROMIND_SET_11" category="BINDING_HEADER_MACROMIND">
+    Macromind_CaptureTargetToSlot(11)
+  </Binding>
+  <Binding name="MACROMIND_SET_12" category="BINDING_HEADER_MACROMIND">
+    Macromind_CaptureTargetToSlot(12)
+  </Binding>
+  <Binding name="MACROMIND_SET_13" category="BINDING_HEADER_MACROMIND">
+    Macromind_CaptureTargetToSlot(13)
+  </Binding>
+  <Binding name="MACROMIND_SET_14" category="BINDING_HEADER_MACROMIND">
+    Macromind_CaptureTargetToSlot(14)
+  </Binding>
+  <Binding name="MACROMIND_SET_15" category="BINDING_HEADER_MACROMIND">
+    Macromind_CaptureTargetToSlot(15)
+  </Binding>
+  <Binding name="MACROMIND_SET_16" category="BINDING_HEADER_MACROMIND">
+    Macromind_CaptureTargetToSlot(16)
+  </Binding>
+  <Binding name="MACROMIND_SET_17" category="BINDING_HEADER_MACROMIND">
+    Macromind_CaptureTargetToSlot(17)
+  </Binding>
+  <Binding name="MACROMIND_SET_18" category="BINDING_HEADER_MACROMIND">
+    Macromind_CaptureTargetToSlot(18)
+  </Binding>
+</Bindings>

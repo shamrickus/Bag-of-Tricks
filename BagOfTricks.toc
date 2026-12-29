@@ -1,0 +1,24 @@
+## Interface: 16001
+## Title: Bag of Tricks
+## Notes: Miscellaneous quality-of-life tweaks and utilities for World of Warcraft: Forever.
+## Author: BagOfTricks
+## Version: 0.2.0
+## SavedVariables: BagOfTricksDB
+## SavedVariablesPerCharacter: BagOfTricksCharDB
+
+Core.lua
+Settings.lua
+Modules\StackSize.lua
+Modules\AddonCommands.lua
+Modules\DeathRoll.lua
+Modules\CampfireBuddy\Init.lua
+Modules\CampfireBuddy\Data.lua
+Modules\CampfireBuddy\Scanner.lua
+Modules\CampfireBuddy\Comm.lua
+Modules\CampfireBuddy\Coordinator.lua
+Modules\CampfireBuddy\Tooltips.lua
+Modules\CampfireBuddy\UI.lua
+Modules\Macromind\Init.lua
+Modules\Macromind\MacroSync.lua
+Modules\Macromind\Items.lua
+Modules\Macromind\UI.lua
