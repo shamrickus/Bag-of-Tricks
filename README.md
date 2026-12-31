@@ -1,5 +1,7 @@
 # Bag of Tricks (`BagOfTricks`)
 
+> **AI Disclosure:** This addon was developed with the assistance of AI coding tools. All features are tested in-game, and bug reports or contributions are welcome.
+
 A modular **World of Warcraft: Forever** (`Interface: 16001`) addon for miscellaneous quality-of-life tweaks and utilities that don't need their own standalone addon.
 
 ## Modules

@@ -2,6 +2,13 @@
 
 All notable changes to **Bag of Tricks** will be documented in this file.
 
+## [Unreleased]
+
+### Added
+- Added an AI disclosure notice to the top of `README.md`.
+
+---
+
 ## [0.2.0] - 2026-12-29
 
 ### Added
@@ -26,6 +33,7 @@ All notable changes to **Bag of Tricks** will be documented in this file.
 
 ### Fixed
 - Fixed `ADDON_ACTION_FORBIDDEN` login error in **Campfire Buddy** by removing the protected `COMBAT_LOG_EVENT_UNFILTERED` event registration.
+- Fixed `SlashCmdList` global taint in `Core.lua` that could trigger secret-value comparison errors when executing built-in slash commands like `/tm !7`.
 
 ---
 
