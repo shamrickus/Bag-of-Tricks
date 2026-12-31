@@ -326,6 +326,49 @@ test("Macromind module starts disabled by default, stores schemaVersion, and bui
 
     assert(MM.ITEM_CATEGORY_BY_ID["poison"] ~= nil, "poison item category should exist")
     assert(MM:GetStatLabel("poison", "instant") == "Instant Poison", "expected Instant Poison label")
+    assert(MM.ITEM_CATEGORY_BY_ID["dynamite"] ~= nil, "dynamite item category should exist")
+    assert(MM.ITEM_CATEGORY_BY_ID["bomb"] ~= nil, "bomb item category should exist")
+    assert(MM.ITEM_CATEGORY_BY_ID["weapon_oil"] ~= nil, "weapon_oil item category should exist")
+    assert(MM.ITEM_CATEGORY_BY_ID["buff_food"] ~= nil, "buff_food item category should exist")
+    assert(MM:GetStatLabel("weapon_oil", "wizard") == "Wizard Oil", "expected Wizard Oil label")
+    assert(MM:GetStatLabel("weapon_oil", "mana") == "Mana Oil", "expected Mana Oil label")
+    assert(MM:GetStatLabel("dynamite", "cursor") == "Cast at Cursor (@cursor)", "expected @cursor label")
+    assert(MM:GetStatLabel("bomb", "cursor") == "Cast at Cursor (@cursor)", "expected @cursor label for bomb")
+    assert(MM.TooltipGrantsBuff("Use: Restores 378 health over 21 sec. If you spend at least 10 seconds eating you will become well fed and gain Spell Power for 15 min.") == true, "should detect Smoked Sagefish buff")
+    assert(MM.TooltipGrantsBuff("Use: Restores 2148 health over 30 sec. Must remain seated while eating.") == false, "plain food should not be flagged as buff")
+    local bfSpell = MM.ParseBuffFoodType("well fed and gain 10 Spell Power for 15 min")
+    assert(bfSpell.spell_power == true and not bfSpell.healing, "should classify Spell Power buff food separately from Healing")
+    local bfHeal = MM.ParseBuffFoodType("well fed and gain 24 Healing Done for 15 min")
+    assert(bfHeal.healing == true and not bfHeal.spell_power, "should classify Healing buff food separately from Spell Power")
+    local bfBoth = MM.ParseBuffFoodType("well fed and increases damage and healing done by magical spells")
+    assert(bfBoth.spell_power == true and bfBoth.healing == true, "damage and healing food should match both")
+    local bfProf = MM.ParseBuffFoodType("well fed and gain +10 Herbalism skill for 15 min")
+    assert(bfProf.profession == true, "should classify Profession buff food")
+    local bfAP = MM.ParseBuffFoodType("well fed and gain 40 Attack Power for 15 min")
+    assert(bfAP.attack_power == true, "should classify Attack Power buff food")
+    local bfStats = MM.ParseBuffFoodType("well fed and gain 12 Stamina and 12 Spirit for 15 min")
+    assert(bfStats.stats == true, "should classify Stats buff food")
+    assert(MM:GetBuffFoodSummary({ buffFoodTypes = { spell_power = true, mp5 = true } }) == "SP, MP5", "multi-select summary mismatch")
+    local defaultsById = {}
+    for _, r in ipairs(MM:GetDefaultItemRules()) do defaultsById[r.id] = r end
+    assert(defaultsById["buff_food_sp"] and defaultsById["buff_food_sp"].macroName == "MM FoodSP", "missing Spell Power well fed macro")
+    assert(defaultsById["buff_food_heal"] and defaultsById["buff_food_heal"].macroName == "MM FoodHeal", "missing Healing well fed macro")
+    assert(defaultsById["buff_food_prof"] and defaultsById["buff_food_prof"].macroName == "MM FoodProf", "missing Profession well fed macro")
+    assert(defaultsById["scroll_agility"] and defaultsById["scroll_agility"].macroName == "MM ScrAgi", "missing Agility scroll macro")
+    assert(defaultsById["elixir_spell_power"] and defaultsById["elixir_spell_power"].macroName == "MM ElixSP", "missing Spell Power elixir macro")
+
+    -- Graphics Helper macro checks
+    assert(#MM.GRAPHICS_ULTRA_MACRO_BODY <= 255, "ultra graphics macro must fit in 255 chars")
+    assert(#MM.GRAPHICS_CLUTTER_MACRO_BODY <= 255, "ground clutter macro must fit in 255 chars")
+    local mockCVars = { groundEffectDensity = "256", groundEffectDist = "500" }
+    _G.C_CVar = {
+        GetCVar = function(k) return mockCVars[k] end,
+        SetCVar = function(k, v) mockCVars[k] = tostring(v) end,
+    }
+    MM:ToggleGroundClutter()
+    assert(mockCVars.groundEffectDensity == "16" and mockCVars.groundEffectDist == "1", "should minimize ground clutter to 16 / 1")
+    MM:ToggleGroundClutter()
+    assert(mockCVars.groundEffectDensity == "256" and mockCVars.groundEffectDist == "500", "should restore saved ground clutter")
 
     BOT:SetModuleEnabled("macromind", false)
     assert(BOT:IsModuleEnabled("macromind") == false, "macromind should disable cleanly")
@@ -335,7 +378,7 @@ test("DeathRoll module starts disabled, parses rolls, enforces turns, and tracks
     assert(BOT.Modules.deathroll ~= nil, "deathroll module not registered")
     assert(BOT:IsModuleEnabled("deathroll") == false, "deathroll must be opt-in (disabled by default)")
     local db = BOT:GetModuleDB("deathroll")
-    assert(db.schemaVersion == 1, "expected deathroll schemaVersion == 1")
+    assert(db.schemaVersion == 2, "expected deathroll schemaVersion == 2")
 
     BOT:SetModuleEnabled("deathroll", true)
     local DR = BOT.DeathRoll
@@ -367,6 +410,9 @@ test("DeathRoll module starts disabled, parses rolls, enforces turns, and tracks
     assert(DR.State.phase == "FINISHED", "match should finish on 1")
     assert(DR.State.loser == "Bob" and DR.State.winner == "Alice", "Alice should win")
     assert(db.stats.wins == 1 and db.stats.losses == 0 and db.stats.netGold == 100, "stats mismatch")
+    assert(db.stats.bestWinStreak == 1 and db.stats.totalRolls == 4, "extended stats mismatch")
+    assert(db.stats.byOpponent["Bob"].wins == 1, "opponent stats mismatch")
+    assert(#db.history == 1 and db.history[1].opponent == "Bob" and #db.history[1].rollSequence == 4, "previous run record mismatch")
 
     BOT:SetModuleEnabled("deathroll", false)
     assert(BOT:IsModuleEnabled("deathroll") == false, "deathroll should disable cleanly")

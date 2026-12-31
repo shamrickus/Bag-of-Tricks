@@ -1,29 +1,38 @@
 local _, BOT = ...
 local MM = BOT.Macromind
 
-MM.MAX_ITEM_RULES = 14
+MM.MAX_ITEM_RULES = 18
 
 MM.ITEM_CLASS_GROUPS = {
-    { id = "GENERAL", label = "General", color = { 0.82, 0.86, 0.92 } },
-    { id = "MAGE",    label = "Mage",    color = { 0.25, 0.78, 0.92 } },
-    { id = "ROGUE",   label = "Rogue",   color = { 1.00, 0.96, 0.41 } },
-    { id = "WARLOCK", label = "Warlock", color = { 0.53, 0.53, 0.93 } },
+    { id = "GENERAL",     label = "General",       color = { 0.82, 0.86, 0.92 } },
+    { id = "WELL_FED",    label = "Well Fed Food", color = { 0.95, 0.78, 0.35 } },
+    { id = "SCROLLS",     label = "Scrolls",       color = { 0.90, 0.80, 0.50 } },
+    { id = "ELIXIRS",     label = "Elixirs",       color = { 0.82, 0.52, 0.92 } },
+    { id = "ENCHANTING",  label = "Enchanting",    color = { 0.78, 0.50, 0.98 } },
+    { id = "ENGINEERING", label = "Engineering",   color = { 0.95, 0.65, 0.25 } },
+    { id = "MAGE",        label = "Mage",          color = { 0.25, 0.78, 0.92 } },
+    { id = "ROGUE",       label = "Rogue",         color = { 1.00, 0.96, 0.41 } },
+    { id = "WARLOCK",     label = "Warlock",       color = { 0.53, 0.53, 0.93 } },
 }
 
 MM.ITEM_CATEGORIES = {
-    { id = "health_potion",     label = "Health Potion",     classGroup = "GENERAL", defaultName = "MM Health",     defaultIcon = "INV_Potion_54",            accent = { 0.19, 0.09, 0.10, 0.55, 0.25, 0.28 }, hasStat = false },
-    { id = "mana_potion",       label = "Mana Potion",       classGroup = "GENERAL", defaultName = "MM Mana",       defaultIcon = "INV_Potion_76",            accent = { 0.10, 0.13, 0.22, 0.30, 0.45, 0.68 }, hasStat = false },
-    { id = "healthstone",       label = "Healthstone",       classGroup = "WARLOCK", defaultName = "MM HStone",     defaultIcon = "INV_Stone_04",             accent = { 0.10, 0.18, 0.12, 0.28, 0.62, 0.36 }, hasStat = false },
-    { id = "soulstone",         label = "Soulstone",         classGroup = "WARLOCK", defaultName = "MM SStone",     defaultIcon = "Spell_Shadow_SoulGem",     accent = { 0.16, 0.09, 0.22, 0.62, 0.32, 0.80 }, hasStat = false },
-    { id = "mana_gem",          label = "Mana Gem",          classGroup = "MAGE",    defaultName = "MM ManaGem",    defaultIcon = "INV_Misc_Gem_Sapphire_02", accent = { 0.10, 0.15, 0.24, 0.35, 0.58, 0.85 }, hasStat = false },
-    { id = "scroll",            label = "Scroll",            classGroup = "GENERAL", defaultName = "MM Scroll",     defaultIcon = "INV_Scroll_02",            accent = { 0.20, 0.16, 0.09, 0.72, 0.58, 0.25 }, hasStat = true  },
-    { id = "comprehend_scroll", label = "Comprehend Scroll", classGroup = "MAGE",    defaultName = "MM Comprehend", defaultIcon = "INV_Scroll_07",            accent = { 0.14, 0.12, 0.24, 0.48, 0.42, 0.88 }, hasStat = false },
-    { id = "bandage",           label = "Bandage",           classGroup = "GENERAL", defaultName = "MM Bandage",    defaultIcon = "INV_Misc_Bandage_12",      accent = { 0.18, 0.14, 0.14, 0.65, 0.42, 0.42 }, hasStat = false },
-    { id = "food",              label = "Food",              classGroup = "GENERAL", defaultName = "MM Food",       defaultIcon = "INV_Misc_Food_14",         accent = { 0.13, 0.17, 0.10, 0.42, 0.58, 0.28 }, hasStat = false },
-    { id = "water",             label = "Water",             classGroup = "GENERAL", defaultName = "MM Water",      defaultIcon = "INV_Drink_18",             accent = { 0.09, 0.16, 0.21, 0.28, 0.55, 0.72 }, hasStat = false },
-    { id = "elixir",            label = "Elixir",            classGroup = "GENERAL", defaultName = "MM Elixir",     defaultIcon = "INV_Potion_32",            accent = { 0.17, 0.10, 0.21, 0.58, 0.34, 0.72 }, hasStat = true  },
-    { id = "poison",            label = "Poison",            classGroup = "ROGUE",   defaultName = "MM Poison",     defaultIcon = "Ability_Poisons",          accent = { 0.09, 0.19, 0.11, 0.25, 0.68, 0.30 }, hasStat = true  },
-    { id = "custom",            label = "Custom Filter",     classGroup = "GENERAL", defaultName = "MM Item",       defaultIcon = "INV_Misc_Bag_08",          accent = { 0.10, 0.17, 0.18, 0.32, 0.60, 0.64 }, hasStat = false },
+    { id = "health_potion",     label = "Health Potion",     classGroup = "GENERAL",     defaultName = "MM Health",     defaultIcon = "INV_Potion_54",            accent = { 0.19, 0.09, 0.10, 0.55, 0.25, 0.28 }, hasStat = false },
+    { id = "mana_potion",       label = "Mana Potion",       classGroup = "GENERAL",     defaultName = "MM Mana",       defaultIcon = "INV_Potion_76",            accent = { 0.10, 0.13, 0.22, 0.30, 0.45, 0.68 }, hasStat = false },
+    { id = "healthstone",       label = "Healthstone",       classGroup = "WARLOCK",     defaultName = "MM HStone",     defaultIcon = "INV_Stone_04",             accent = { 0.10, 0.18, 0.12, 0.28, 0.62, 0.36 }, hasStat = false },
+    { id = "soulstone",         label = "Soulstone",         classGroup = "WARLOCK",     defaultName = "MM SStone",     defaultIcon = "Spell_Shadow_SoulGem",     accent = { 0.16, 0.09, 0.22, 0.62, 0.32, 0.80 }, hasStat = false },
+    { id = "mana_gem",          label = "Mana Gem",          classGroup = "MAGE",        defaultName = "MM ManaGem",    defaultIcon = "INV_Misc_Gem_Sapphire_02", accent = { 0.10, 0.15, 0.24, 0.35, 0.58, 0.85 }, hasStat = false },
+    { id = "scroll",            label = "Scroll",            classGroup = "SCROLLS",     defaultName = "MM Scroll",     defaultIcon = "INV_Scroll_02",            accent = { 0.20, 0.16, 0.09, 0.72, 0.58, 0.25 }, hasStat = true  },
+    { id = "comprehend_scroll", label = "Comprehend Scroll", classGroup = "MAGE",        defaultName = "MM Comprehend", defaultIcon = "INV_Scroll_07",            accent = { 0.14, 0.12, 0.24, 0.48, 0.42, 0.88 }, hasStat = false },
+    { id = "bandage",           label = "Bandage",           classGroup = "GENERAL",     defaultName = "MM Bandage",    defaultIcon = "INV_Misc_Bandage_12",      accent = { 0.18, 0.14, 0.14, 0.65, 0.42, 0.42 }, hasStat = false },
+    { id = "food",              label = "Food",              classGroup = "GENERAL",     defaultName = "MM Food",       defaultIcon = "INV_Misc_Food_14",         accent = { 0.13, 0.17, 0.10, 0.42, 0.58, 0.28 }, hasStat = false },
+    { id = "buff_food",         label = "Well Fed Food",     classGroup = "WELL_FED",    defaultName = "MM BuffFood",   defaultIcon = "INV_Misc_Food_64",         accent = { 0.19, 0.16, 0.09, 0.72, 0.55, 0.22 }, hasStat = true  },
+    { id = "water",             label = "Water",             classGroup = "GENERAL",     defaultName = "MM Water",      defaultIcon = "INV_Drink_18",             accent = { 0.09, 0.16, 0.21, 0.28, 0.55, 0.72 }, hasStat = false },
+    { id = "elixir",            label = "Elixir",            classGroup = "ELIXIRS",     defaultName = "MM Elixir",     defaultIcon = "INV_Potion_32",            accent = { 0.17, 0.10, 0.21, 0.58, 0.34, 0.72 }, hasStat = true  },
+    { id = "poison",            label = "Poison",            classGroup = "ROGUE",       defaultName = "MM Poison",     defaultIcon = "Ability_Poisons",          accent = { 0.09, 0.19, 0.11, 0.25, 0.68, 0.30 }, hasStat = true  },
+    { id = "dynamite",          label = "Dynamite",          classGroup = "ENGINEERING", defaultName = "MM Dynamite",   defaultIcon = "INV_Misc_Bomb_06",         accent = { 0.22, 0.14, 0.08, 0.85, 0.50, 0.18 }, hasStat = true  },
+    { id = "bomb",              label = "Bomb",              classGroup = "ENGINEERING", defaultName = "MM Bomb",       defaultIcon = "INV_Misc_Bomb_09",         accent = { 0.22, 0.12, 0.08, 0.88, 0.42, 0.18 }, hasStat = true  },
+    { id = "weapon_oil",        label = "Weapon Oil",        classGroup = "ENCHANTING",  defaultName = "MM Oil",        defaultIcon = "INV_Potion_105",           accent = { 0.16, 0.11, 0.24, 0.62, 0.36, 0.88 }, hasStat = true  },
+    { id = "custom",            label = "Custom Filter",     classGroup = "GENERAL",     defaultName = "MM Item",       defaultIcon = "INV_Misc_Bag_08",          accent = { 0.10, 0.17, 0.18, 0.32, 0.60, 0.64 }, hasStat = false },
 }
 
 MM.ITEM_CATEGORY_BY_ID = {}
@@ -60,6 +69,26 @@ MM.POISON_TYPES = {
     { id = "mind_numbing", label = "Mind-numbing Poison" },
     { id = "wound",        label = "Wound Poison" },
     { id = "any",          label = "Any Poison" },
+}
+
+MM.DYNAMITE_MODES = {
+    { id = "reticle", label = "Targeting Reticle" },
+    { id = "cursor",  label = "Cast at Cursor (@cursor)" },
+}
+
+MM.OIL_TYPES = {
+    { id = "wizard", label = "Wizard Oil" },
+    { id = "mana",   label = "Mana Oil" },
+    { id = "any",    label = "Any Oil" },
+}
+
+MM.BUFF_FOOD_TYPES = {
+    { id = "stats",        label = "Stats",        short = "Stats" },
+    { id = "attack_power", label = "Attack Power", short = "AP" },
+    { id = "spell_power",  label = "Spell Power",  short = "SP" },
+    { id = "healing",      label = "Healing",      short = "Heal" },
+    { id = "mp5",          label = "Mana Regen (MP5)", short = "MP5" },
+    { id = "profession",   label = "Profession Skill", short = "Prof" },
 }
 
 MM.itemState = {}
@@ -145,6 +174,39 @@ local KNOWN_ITEMS = {
     [10920] = { category = "poison", stat = "wound",        value = 200, reqLevel = 40 }, -- Wound Poison II
     [10921] = { category = "poison", stat = "wound",        value = 300, reqLevel = 48 }, -- Wound Poison III
     [10922] = { category = "poison", stat = "wound",        value = 400, reqLevel = 56 }, -- Wound Poison IV
+
+    -- Engineering Dynamites
+    [4358]  = { category = "dynamite", value = 35,  reqLevel = 1, reqSkill = 1   }, -- Rough Dynamite
+    [6714]  = { category = "dynamite", value = 50,  reqLevel = 1, reqSkill = 0   }, -- Ez-Thro Dynamite
+    [4365]  = { category = "dynamite", value = 75,  reqLevel = 1, reqSkill = 75  }, -- Coarse Dynamite
+    [4378]  = { category = "dynamite", value = 140, reqLevel = 1, reqSkill = 125 }, -- Heavy Dynamite
+    [10507] = { category = "dynamite", value = 250, reqLevel = 1, reqSkill = 175 }, -- Solid Dynamite
+    [18588] = { category = "dynamite", value = 250, reqLevel = 1, reqSkill = 0   }, -- Ez-Thro Dynamite II
+    [18641] = { category = "dynamite", value = 400, reqLevel = 1, reqSkill = 250 }, -- Dense Dynamite
+
+    -- Engineering Bombs
+    [4360]  = { category = "bomb", value = 35,  reqLevel = 1, reqSkill = 30  }, -- Rough Copper Bomb
+    [4370]  = { category = "bomb", value = 50,  reqLevel = 1, reqSkill = 105 }, -- Large Copper Bomb
+    [4374]  = { category = "bomb", value = 75,  reqLevel = 1, reqSkill = 120 }, -- Small Bronze Bomb
+    [4380]  = { category = "bomb", value = 100, reqLevel = 1, reqSkill = 140 }, -- Big Bronze Bomb
+    [4394]  = { category = "bomb", value = 185, reqLevel = 1, reqSkill = 190 }, -- Big Iron Bomb
+    [10514] = { category = "bomb", value = 190, reqLevel = 1, reqSkill = 215 }, -- Mithril Frag Bomb
+    [10562] = { category = "bomb", value = 300, reqLevel = 1, reqSkill = 235 }, -- Hi-Explosive Bomb
+    [16040] = { category = "bomb", value = 350, reqLevel = 1, reqSkill = 275 }, -- Arcane Bomb
+    [16005] = { category = "bomb", value = 260, reqLevel = 1, reqSkill = 285 }, -- Dark Iron Bomb
+
+    -- Enchanting Weapon Oils (Wizard Oil & Mana Oil)
+    [20744] = { category = "weapon_oil", stat = "wizard", value = 8,  reqLevel = 5  }, -- Minor Wizard Oil
+    [20746] = { category = "weapon_oil", stat = "wizard", value = 16, reqLevel = 30 }, -- Lesser Wizard Oil
+    [20750] = { category = "weapon_oil", stat = "wizard", value = 24, reqLevel = 40 }, -- Wizard Oil
+    [20749] = { category = "weapon_oil", stat = "wizard", value = 36, reqLevel = 45 }, -- Brilliant Wizard Oil
+    [22522] = { category = "weapon_oil", stat = "wizard", value = 42, reqLevel = 58 }, -- Superior Wizard Oil
+    [23123] = { category = "weapon_oil", stat = "wizard", value = 60, reqLevel = 45 }, -- Blessed Wizard Oil
+
+    [20745] = { category = "weapon_oil", stat = "mana",   value = 4,  reqLevel = 20 }, -- Minor Mana Oil
+    [20747] = { category = "weapon_oil", stat = "mana",   value = 8,  reqLevel = 35 }, -- Lesser Mana Oil
+    [20748] = { category = "weapon_oil", stat = "mana",   value = 12, reqLevel = 45 }, -- Brilliant Mana Oil
+    [22521] = { category = "weapon_oil", stat = "mana",   value = 14, reqLevel = 58 }, -- Superior Mana Oil
 
     -- Scrolls (Agility, Strength, Stamina, Intellect, Spirit, Protection)
     [3012]  = { category = "scroll", stat = "agility",    value = 5,   reqLevel = 1 },
@@ -418,13 +480,16 @@ local function ParseDynamicItem(itemID, bag, slot, name, classID, subClassID)
 
     local bgOnly = false
     local useLines = {}
+    local allCleanedLines = {}
     local tooltipNumber = nil
     local isComprehendScroll = lowerName:find("^scroll:") ~= nil
     local comprehendReqSkill = nil
+    local engineeringReqSkill = nil
 
     for i = 1, #lines do
         local cleaned = StripFormatting(lines[i])
         local lower = cleaned:lower()
+        allCleanedLines[#allCleanedLines + 1] = lower
         if lower:find("retrieving item information") then
             -- Tooltip still loading from server; do not cache incomplete data
             return nil
@@ -443,6 +508,12 @@ local function ParseDynamicItem(itemID, bag, slot, name, classID, subClassID)
                 comprehendReqSkill = tonumber(req)
             end
         end
+        if lower:find("requires engineering") then
+            local req = lower:match("requires engineering%s*%((%d+)%)") or lower:match("requires engineering%s*(%d+)")
+            if req then
+                engineeringReqSkill = tonumber(req)
+            end
+        end
         if lower:find("use:") or lower:find("restores [%d%.,]+%%? .*health") or lower:find("restores [%d%.,]+%%? .*mana") then
             local noCommas = lower:gsub("(%d),(%d)", "%1%2")
             useLines[#useLines + 1] = noCommas
@@ -459,6 +530,7 @@ local function ParseDynamicItem(itemID, bag, slot, name, classID, subClassID)
     end
 
     local useLine = (#useLines > 0) and table.concat(useLines, " ") or nil
+    local fullTooltipText = table.concat(allCleanedLines, " ")
     local result = { bgOnly = bgOnly, tooltipValue = tooltipNumber }
 
     -- Mage Comprehend Scroll (WoW: Forever untranslated world-drop scrolls)
@@ -483,6 +555,35 @@ local function ParseDynamicItem(itemID, bag, slot, name, classID, subClassID)
             if heal then
                 result.category = "bandage"
                 result.value = ParseNumber(heal)
+            end
+        -- Engineering Dynamites
+        elseif lowerName:find("dynamite") then
+            result.category = "dynamite"
+            result.value = tooltipNumber or 100
+            result.reqSkill = engineeringReqSkill or 0
+        -- Engineering Bombs
+        elseif lowerName:find("bomb") then
+            result.category = "bomb"
+            result.value = tooltipNumber or 100
+            result.reqSkill = engineeringReqSkill or 0
+        -- Enchanting Weapon Oils (Wizard Oil / Mana Oil)
+        elseif lowerName:find("wizard oil") or lowerName:find("mana oil") then
+            result.category = "weapon_oil"
+            result.stat = lowerName:find("wizard oil") and "wizard" or "mana"
+            if tooltipNumber and tooltipNumber > 0 then
+                result.value = tooltipNumber
+            elseif lowerName:find("blessed") then
+                result.value = 60
+            elseif lowerName:find("superior") then
+                result.value = 50
+            elseif lowerName:find("brilliant") then
+                result.value = 40
+            elseif lowerName:find("lesser") then
+                result.value = 20
+            elseif lowerName:find("minor") then
+                result.value = 10
+            else
+                result.value = 30
             end
         -- Rogue Poisons (Instant, Deadly, Crippling, Mind-numbing, Wound, or custom Forever poisons)
         elseif lowerName:find("poison") and (useLine:find("coat") or useLine:find("weapon")) then
@@ -567,6 +668,12 @@ local function ParseDynamicItem(itemID, bag, slot, name, classID, subClassID)
                 result.category = "water"
                 result.value = tooltipNumber or 1
             end
+            if result.category == "food" or result.category == "water" then
+                result.hasBuff = MM.TooltipGrantsBuff(fullTooltipText)
+                if result.hasBuff then
+                    result.buffTypes = MM.ParseBuffFoodType(fullTooltipText)
+                end
+            end
         -- Elixirs & Flasks
         elseif lowerName:find("elixir") or lowerName:find("flask") or (classID == 0 and (subClassID == 2 or subClassID == 3)) then
             local stat, val = ParseStatFromText(useLine)
@@ -600,6 +707,97 @@ local function ParseDynamicItem(itemID, bag, slot, name, classID, subClassID)
     return result
 end
 
+function MM.TooltipGrantsBuff(text)
+    if type(text) ~= "string" or text == "" then
+        return false
+    end
+    local lower = text:lower()
+    if lower:find("well fed", 1, true)
+        or lower:find("spend at least", 1, true)
+        or lower:find("increases your", 1, true)
+        or lower:find("increasing your", 1, true)
+        or lower:find("also restores", 1, true)
+        or lower:find("for %d+ min")
+        or lower:find("for %d+ hr")
+        or lower:find("for 1 hour", 1, true)
+        or lower:find("bonus to", 1, true)
+        or lower:find("spell power", 1, true)
+        or lower:find("attack power", 1, true)
+        or lower:find("critical strike", 1, true)
+        or lower:find("every 5 sec", 1, true)
+        or lower:find("profession", 1, true) then
+        return true
+    end
+    return false
+end
+
+function MM.ParseBuffFoodType(text)
+    local types = {}
+    if type(text) ~= "string" or text == "" then
+        return types
+    end
+    local lower = text:lower()
+
+    if lower:find("fishing", 1, true)
+        or lower:find("herbalism", 1, true)
+        or lower:find("mining", 1, true)
+        or lower:find("skinning", 1, true)
+        or lower:find("cooking", 1, true)
+        or lower:find("alchemy", 1, true)
+        or lower:find("enchanting", 1, true)
+        or lower:find("engineering", 1, true)
+        or lower:find("blacksmithing", 1, true)
+        or lower:find("leatherworking", 1, true)
+        or lower:find("tailoring", 1, true)
+        or lower:find("first aid", 1, true)
+        or lower:find("profession", 1, true)
+        or lower:find("gathering", 1, true)
+        or lower:find("crafting", 1, true) then
+        types.profession = true
+    end
+
+    if lower:find("attack power", 1, true)
+        or lower:find("melee attack", 1, true)
+        or lower:find("ranged attack", 1, true) then
+        types.attack_power = true
+    end
+
+    if lower:find("spell power", 1, true)
+        or lower:find("spell damage", 1, true)
+        or lower:find("damage and healing", 1, true)
+        or lower:find("magical spells", 1, true) then
+        types.spell_power = true
+    end
+
+    if lower:find("healing done", 1, true)
+        or lower:find("increases healing", 1, true)
+        or lower:find("bonus healing", 1, true)
+        or lower:find("healing power", 1, true)
+        or lower:find("healing spells", 1, true)
+        or lower:find("damage and healing", 1, true) then
+        types.healing = true
+    end
+
+    if lower:find("mana every 5", 1, true)
+        or lower:find("mana per 5", 1, true)
+        or lower:find("mp5", 1, true)
+        or lower:find("mana regeneration", 1, true) then
+        types.mp5 = true
+    end
+
+    if lower:find("stamina", 1, true)
+        or lower:find("spirit", 1, true)
+        or lower:find("agility", 1, true)
+        or lower:find("strength", 1, true)
+        or lower:find("intellect", 1, true)
+        or lower:find("all stats", 1, true)
+        or lower:find("attributes", 1, true) then
+        types.stats = true
+    end
+
+    return types
+end
+
 function MM:GetDefaultItemRules()
     return {
         { id = "health_potion", builtin = true, enabled = true,  label = "Health Potion", macroName = "MM Health",  category = "health_potion", stat = "any",     customFilter = "", highestFirst = false, icon = "INV_MISC_QUESTIONMARK" },
@@ -607,13 +805,40 @@ function MM:GetDefaultItemRules()
         { id = "healthstone",   builtin = true, enabled = false, label = "Healthstone",   macroName = "MM HStone",  category = "healthstone",   stat = "any",     customFilter = "", highestFirst = false, icon = "INV_MISC_QUESTIONMARK" },
         { id = "soulstone",     builtin = true, enabled = false, label = "Soulstone",     macroName = "MM SStone",  category = "soulstone",     stat = "any",     customFilter = "", highestFirst = false, icon = "INV_MISC_QUESTIONMARK" },
         { id = "mana_gem",      builtin = true, enabled = false, label = "Mana Gem",      macroName = "MM ManaGem", category = "mana_gem",      stat = "any",     customFilter = "", highestFirst = false, icon = "INV_MISC_QUESTIONMARK" },
-        { id = "scroll",            builtin = true, enabled = false, label = "Scroll",            macroName = "MM Scroll",     category = "scroll",            stat = "agility", customFilter = "", highestFirst = false, icon = "INV_MISC_QUESTIONMARK" },
+        { id = "scroll",            builtin = true, enabled = false, label = "Scroll",            macroName = "MM Scroll",     category = "scroll",            stat = "any",        customFilter = "", highestFirst = false, icon = "INV_MISC_QUESTIONMARK" },
+        { id = "scroll_agility",    builtin = true, enabled = false, label = "Scroll",            macroName = "MM ScrAgi",     category = "scroll",            stat = "agility",    customFilter = "", highestFirst = false, icon = "INV_MISC_QUESTIONMARK" },
+        { id = "scroll_strength",   builtin = true, enabled = false, label = "Scroll",            macroName = "MM ScrStr",     category = "scroll",            stat = "strength",   customFilter = "", highestFirst = false, icon = "INV_MISC_QUESTIONMARK" },
+        { id = "scroll_stamina",    builtin = true, enabled = false, label = "Scroll",            macroName = "MM ScrStam",    category = "scroll",            stat = "stamina",    customFilter = "", highestFirst = false, icon = "INV_MISC_QUESTIONMARK" },
+        { id = "scroll_intellect",  builtin = true, enabled = false, label = "Scroll",            macroName = "MM ScrInt",     category = "scroll",            stat = "intellect",  customFilter = "", highestFirst = false, icon = "INV_MISC_QUESTIONMARK" },
+        { id = "scroll_spirit",     builtin = true, enabled = false, label = "Scroll",            macroName = "MM ScrSpi",     category = "scroll",            stat = "spirit",     customFilter = "", highestFirst = false, icon = "INV_MISC_QUESTIONMARK" },
+        { id = "scroll_protection", builtin = true, enabled = false, label = "Scroll",            macroName = "MM ScrArmor",   category = "scroll",            stat = "protection", customFilter = "", highestFirst = false, icon = "INV_MISC_QUESTIONMARK" },
         { id = "comprehend_scroll", builtin = true, enabled = false, label = "Comprehend Scroll", macroName = "MM Comprehend", category = "comprehend_scroll", stat = "any",     customFilter = "", highestFirst = false, icon = "INV_MISC_QUESTIONMARK" },
         { id = "bandage",           builtin = true, enabled = false, label = "Bandage",           macroName = "MM Bandage",    category = "bandage",           stat = "any",     customFilter = "", highestFirst = false, icon = "INV_MISC_QUESTIONMARK" },
-        { id = "food",          builtin = true, enabled = false, label = "Food",          macroName = "MM Food",    category = "food",          stat = "any",     customFilter = "", highestFirst = false, icon = "INV_MISC_QUESTIONMARK" },
-        { id = "water",         builtin = true, enabled = false, label = "Water",         macroName = "MM Water",   category = "water",         stat = "any",     customFilter = "", highestFirst = false, icon = "INV_MISC_QUESTIONMARK" },
-        { id = "elixir",        builtin = true, enabled = false, label = "Elixir",        macroName = "MM Elixir",  category = "elixir",        stat = "agility", customFilter = "", highestFirst = false, icon = "INV_MISC_QUESTIONMARK" },
-        { id = "poison",        builtin = true, enabled = false, label = "Poison",        macroName = "MM Poison",  category = "poison",        stat = "instant", customFilter = "", highestFirst = true,  icon = "INV_MISC_QUESTIONMARK" },
+        { id = "food",            builtin = true, enabled = false, label = "Food",            macroName = "MM Food",       category = "food",       stat = "any",          customFilter = "", highestFirst = false, excludeBuffItems = false, icon = "INV_MISC_QUESTIONMARK" },
+        { id = "water",           builtin = true, enabled = false, label = "Water",           macroName = "MM Water",      category = "water",      stat = "any",          customFilter = "", highestFirst = false, excludeBuffItems = false, icon = "INV_MISC_QUESTIONMARK" },
+        { id = "buff_food",       builtin = true, enabled = false, label = "Well Fed Food",   macroName = "MM BuffFood",   category = "buff_food",  stat = "any",          buffFoodTypes = {},                     customFilter = "", highestFirst = true, icon = "INV_MISC_QUESTIONMARK" },
+        { id = "buff_food_stats", builtin = true, enabled = false, label = "Well Fed Food",   macroName = "MM FoodStats",  category = "buff_food",  stat = "stats",        buffFoodTypes = { stats = true },       customFilter = "", highestFirst = true, icon = "INV_MISC_QUESTIONMARK" },
+        { id = "buff_food_ap",    builtin = true, enabled = false, label = "Well Fed Food",   macroName = "MM FoodAP",     category = "buff_food",  stat = "attack_power", buffFoodTypes = { attack_power = true }, customFilter = "", highestFirst = true, icon = "INV_MISC_QUESTIONMARK" },
+        { id = "buff_food_sp",    builtin = true, enabled = false, label = "Well Fed Food",   macroName = "MM FoodSP",     category = "buff_food",  stat = "spell_power",  buffFoodTypes = { spell_power = true }, customFilter = "", highestFirst = true, icon = "INV_MISC_QUESTIONMARK" },
+        { id = "buff_food_heal",  builtin = true, enabled = false, label = "Well Fed Food",   macroName = "MM FoodHeal",   category = "buff_food",  stat = "healing",      buffFoodTypes = { healing = true },     customFilter = "", highestFirst = true, icon = "INV_MISC_QUESTIONMARK" },
+        { id = "buff_food_mp5",   builtin = true, enabled = false, label = "Well Fed Food",   macroName = "MM FoodMP5",    category = "buff_food",  stat = "mp5",          buffFoodTypes = { mp5 = true },         customFilter = "", highestFirst = true, icon = "INV_MISC_QUESTIONMARK" },
+        { id = "buff_food_prof",  builtin = true, enabled = false, label = "Well Fed Food",   macroName = "MM FoodProf",   category = "buff_food",  stat = "profession",   buffFoodTypes = { profession = true },  customFilter = "", highestFirst = true, icon = "INV_MISC_QUESTIONMARK" },
+        { id = "elixir",              builtin = true, enabled = false, label = "Elixir",          macroName = "MM Elixir",    category = "elixir",     stat = "any",          customFilter = "", highestFirst = false, icon = "INV_MISC_QUESTIONMARK" },
+        { id = "elixir_agility",      builtin = true, enabled = false, label = "Elixir",          macroName = "MM ElixAgi",   category = "elixir",     stat = "agility",      customFilter = "", highestFirst = false, icon = "INV_MISC_QUESTIONMARK" },
+        { id = "elixir_strength",     builtin = true, enabled = false, label = "Elixir",          macroName = "MM ElixStr",   category = "elixir",     stat = "strength",     customFilter = "", highestFirst = false, icon = "INV_MISC_QUESTIONMARK" },
+        { id = "elixir_stamina",      builtin = true, enabled = false, label = "Elixir",          macroName = "MM ElixStam",  category = "elixir",     stat = "stamina",      customFilter = "", highestFirst = false, icon = "INV_MISC_QUESTIONMARK" },
+        { id = "elixir_intellect",    builtin = true, enabled = false, label = "Elixir",          macroName = "MM ElixInt",   category = "elixir",     stat = "intellect",    customFilter = "", highestFirst = false, icon = "INV_MISC_QUESTIONMARK" },
+        { id = "elixir_spirit",       builtin = true, enabled = false, label = "Elixir",          macroName = "MM ElixSpi",   category = "elixir",     stat = "spirit",       customFilter = "", highestFirst = false, icon = "INV_MISC_QUESTIONMARK" },
+        { id = "elixir_protection",   builtin = true, enabled = false, label = "Elixir",          macroName = "MM ElixArmor", category = "elixir",     stat = "protection",   customFilter = "", highestFirst = false, icon = "INV_MISC_QUESTIONMARK" },
+        { id = "elixir_spell_power",  builtin = true, enabled = false, label = "Elixir",          macroName = "MM ElixSP",    category = "elixir",     stat = "spell_power",  customFilter = "", highestFirst = false, icon = "INV_MISC_QUESTIONMARK" },
+        { id = "elixir_attack_power", builtin = true, enabled = false, label = "Elixir",          macroName = "MM ElixAP",    category = "elixir",     stat = "attack_power", customFilter = "", highestFirst = false, icon = "INV_MISC_QUESTIONMARK" },
+        { id = "poison",          builtin = true, enabled = false, label = "Poison",          macroName = "MM Poison",    category = "poison",   stat = "instant", customFilter = "", highestFirst = true,  icon = "INV_MISC_QUESTIONMARK" },
+        { id = "dynamite",        builtin = true, enabled = false, label = "Dynamite",        macroName = "MM Dynamite",   category = "dynamite", stat = "reticle", customFilter = "", highestFirst = true,  icon = "INV_MISC_QUESTIONMARK" },
+        { id = "dynamite_cursor", builtin = true, enabled = false, label = "Dynamite",        macroName = "MM DynCursor",  category = "dynamite", stat = "cursor",  customFilter = "", highestFirst = true,  icon = "INV_MISC_QUESTIONMARK" },
+        { id = "bomb",            builtin = true, enabled = false, label = "Bomb",            macroName = "MM Bomb",       category = "bomb",       stat = "reticle", customFilter = "", highestFirst = true,  icon = "INV_MISC_QUESTIONMARK" },
+        { id = "bomb_cursor",     builtin = true, enabled = false, label = "Bomb",            macroName = "MM BombCursor", category = "bomb",       stat = "cursor",  customFilter = "", highestFirst = true,  icon = "INV_MISC_QUESTIONMARK" },
+        { id = "wizard_oil",      builtin = true, enabled = false, label = "Wizard Oil",      macroName = "MM WizOil",     category = "weapon_oil", stat = "wizard",  customFilter = "", highestFirst = true,  icon = "INV_MISC_QUESTIONMARK" },
+        { id = "mana_oil",        builtin = true, enabled = false, label = "Mana Oil",        macroName = "MM ManaOil",    category = "weapon_oil", stat = "mana",    customFilter = "", highestFirst = true,  icon = "INV_MISC_QUESTIONMARK" },
     }
 end
 
@@ -623,6 +848,12 @@ function MM:GetStatLabel(category, statId)
         list = self.ELIXIR_STATS
     elseif category == "poison" then
         list = self.POISON_TYPES
+    elseif category == "dynamite" or category == "bomb" then
+        list = self.DYNAMITE_MODES
+    elseif category == "weapon_oil" then
+        list = self.OIL_TYPES
+    elseif category == "buff_food" then
+        list = self.BUFF_FOOD_TYPES
     else
         list = self.SCROLL_STATS
     end
@@ -631,7 +862,35 @@ function MM:GetStatLabel(category, statId)
             return s.label
         end
     end
-    return (category == "poison") and "Any Poison" or "Any Stat"
+    if category == "poison" then
+        return "Any Poison"
+    elseif category == "dynamite" or category == "bomb" then
+        return "Targeting Reticle"
+    elseif category == "weapon_oil" then
+        return "Any Oil"
+    elseif category == "buff_food" then
+        return "Any Buff"
+    end
+    return "Any Stat"
+end
+
+function MM:GetBuffFoodSummary(rule)
+    local selected = rule and rule.buffFoodTypes
+    if type(selected) == "table" then
+        local labels = {}
+        for _, t in ipairs(self.BUFF_FOOD_TYPES) do
+            if selected[t.id] then
+                labels[#labels + 1] = t.short or t.label
+            end
+        end
+        if #labels > 0 then
+            return table.concat(labels, ", ")
+        end
+    end
+    if rule and type(rule.stat) == "string" and rule.stat ~= "" and rule.stat ~= "any" then
+        return self:GetStatLabel("buff_food", rule.stat)
+    end
+    return "Any Buff"
 end
 
 function MM:GetRuleSummaryLabel(rule)
@@ -640,8 +899,18 @@ function MM:GetRuleSummaryLabel(rule)
     end
     local cat = self.ITEM_CATEGORY_BY_ID[rule.category]
     local base = rule.label or (cat and cat.label) or "Item"
-    if rule.category == "scroll" or rule.category == "elixir" or rule.category == "poison" then
+    if rule.category == "buff_food" then
+        return base .. " (" .. self:GetBuffFoodSummary(rule) .. ")"
+    elseif rule.category == "scroll" or rule.category == "elixir" or rule.category == "poison" or rule.category == "dynamite" or rule.category == "bomb" then
         return base .. " (" .. self:GetStatLabel(rule.category, rule.stat or "any") .. ")"
+    elseif rule.category == "weapon_oil" then
+        local oilLabel = self:GetStatLabel(rule.category, rule.stat or "any")
+        if base:lower() == oilLabel:lower() then
+            return base
+        end
+        return base .. " (" .. oilLabel .. ")"
+    elseif (rule.category == "food" or rule.category == "water") and rule.excludeBuffItems then
+        return base .. " (No Buffs)"
     elseif rule.category == "custom" and rule.customFilter and self:Trim(rule.customFilter) ~= "" then
         return base .. " [" .. self:Trim(rule.customFilter) .. "]"
     end
@@ -753,7 +1022,44 @@ local function GetPlayerComprehensionSkill()
     return nil
 end
 
-local function BuildItemMacroBody(entries, category)
+local function GetPlayerProfessionSkill(targetProfLower)
+    if type(_G.GetProfessions) == "function" and type(_G.GetProfessionInfo) == "function" then
+        local profs = { _G.GetProfessions() }
+        for _, profIdx in ipairs(profs) do
+            if profIdx then
+                local name, _, rank = _G.GetProfessionInfo(profIdx)
+                if type(name) == "string" and name:lower() == targetProfLower then
+                    return tonumber(rank) or 0
+                end
+            end
+        end
+    end
+    if type(_G.GetNumSkillLines) == "function" and type(_G.GetSkillLineInfo) == "function" then
+        for i = 1, _G.GetNumSkillLines() do
+            local skillName, isHeader, _, skillRank = _G.GetSkillLineInfo(i)
+            if not isHeader and type(skillName) == "string" and skillName:lower() == targetProfLower then
+                return tonumber(skillRank) or 0
+            end
+        end
+    end
+    return nil
+end
+
+local function GetPlayerEngineeringSkill()
+    return GetPlayerProfessionSkill("engineering")
+end
+
+function MM:PlayerHasEngineering()
+    local rank = GetPlayerEngineeringSkill()
+    return rank ~= nil and rank > 0
+end
+
+function MM:PlayerHasEnchanting()
+    local rank = GetPlayerProfessionSkill("enchanting")
+    return rank ~= nil and rank > 0
+end
+
+local function BuildItemMacroBody(entries, category, stat)
     if not entries or #entries == 0 then
         return ""
     end
@@ -766,9 +1072,10 @@ local function BuildItemMacroBody(entries, category)
         return "#showtooltip Comprehend Scroll\n/cast Comprehend Scroll\n/use item:" .. tostring(first.itemID)
     end
 
+    local usePrefix = ((category == "dynamite" or category == "bomb") and stat == "cursor") and "\n/use [@cursor] item:" or "\n/use item:"
     local body = "#showtooltip item:" .. tostring(entries[1].itemID)
     for i = 1, #entries do
-        local line = "\n/use item:" .. tostring(entries[i].itemID)
+        local line = usePrefix .. tostring(entries[i].itemID)
         if #body + #line <= MM.MAX_MACRO_BODY then
             body = body .. line
         else
@@ -781,6 +1088,7 @@ end
 function MM:ScanInventoryItems()
     local playerLevel = UnitLevel("player") or 1
     local comprehensionSkill = GetPlayerComprehensionSkill()
+    local engineeringSkill = GetPlayerEngineeringSkill()
     local _, instanceType = IsInInstance()
     local inBG = (instanceType == "pvp")
 
@@ -807,8 +1115,13 @@ function MM:ScanInventoryItems()
                     local minLevel = reqLevel or (known and known.reqLevel) or 1
                     local bgOnly = (known and known.bgOnly) or (dynamic and dynamic.bgOnly) or false
                     local catId = (known and known.category) or (dynamic and dynamic.category) or nil
-                    local reqSkill = (dynamic and dynamic.reqSkill) or nil
-                    local skillOk = (catId ~= "comprehend_scroll") or (not comprehensionSkill) or (not reqSkill) or (reqSkill <= comprehensionSkill)
+                    local reqSkill = (known and known.reqSkill) or (dynamic and dynamic.reqSkill) or nil
+                    local skillOk = true
+                    if catId == "comprehend_scroll" and comprehensionSkill and reqSkill then
+                        skillOk = (reqSkill <= comprehensionSkill)
+                    elseif (catId == "dynamite" or catId == "bomb") and reqSkill and reqSkill > 0 and engineeringSkill ~= nil then
+                        skillOk = (reqSkill <= engineeringSkill)
+                    end
 
                     if minLevel <= playerLevel and (not bgOnly or inBG) and skillOk then
                         bagItems[itemID] = {
@@ -822,6 +1135,8 @@ function MM:ScanInventoryItems()
                             category = catId,
                             alsoWater = (dynamic and dynamic.alsoWater) or false,
                             waterValue = (dynamic and dynamic.waterValue) or nil,
+                            hasBuff = (known and known.hasBuff) or (dynamic and dynamic.hasBuff) or false,
+                            buffTypes = (known and known.buffTypes) or (dynamic and dynamic.buffTypes) or nil,
                             stat = (known and known.stat) or (dynamic and dynamic.stat) or nil,
                             value = (known and known.value) or (dynamic and dynamic.value) or (dynamic and dynamic.tooltipValue) or iLevel or 0,
                         }
@@ -840,10 +1155,38 @@ function MM:ScanInventoryItems()
             local matched = false
             if rule.category == "custom" then
                 matched = MatchesCustomFilter(rule.customFilter, item.itemID, item.name)
+            elseif rule.category == "buff_food" then
+                if ((item.category == "food") or (item.category == "water") or item.alsoWater) and (item.hasBuff == true) then
+                    local selected = rule.buffFoodTypes
+                    local hasAnySelected = false
+                    if type(selected) == "table" then
+                        for _, isOn in pairs(selected) do
+                            if isOn then
+                                hasAnySelected = true
+                                break
+                            end
+                        end
+                    end
+                    if hasAnySelected then
+                        if type(item.buffTypes) == "table" then
+                            for buffId, isOn in pairs(selected) do
+                                if isOn and item.buffTypes[buffId] then
+                                    matched = true
+                                    break
+                                end
+                            end
+                        end
+                    else
+                        local wantBuff = rule.stat or "any"
+                        matched = (wantBuff == "any") or (item.buffTypes and item.buffTypes[wantBuff] == true)
+                    end
+                end
             elseif item.category == rule.category or (rule.category == "water" and item.alsoWater) then
-                if rule.category == "scroll" or rule.category == "elixir" or rule.category == "poison" then
+                if rule.category == "scroll" or rule.category == "elixir" or rule.category == "poison" or rule.category == "weapon_oil" then
                     local wantStat = rule.stat or "any"
                     matched = (wantStat == "any") or (item.stat == wantStat)
+                elseif (rule.category == "food" or rule.category == "water") and rule.excludeBuffItems and item.hasBuff then
+                    matched = false
                 else
                     matched = true
                 end
@@ -869,7 +1212,7 @@ function MM:ScanInventoryItems()
             rule = rule,
             list = list,
             totalCount = totalCount,
-            body = BuildItemMacroBody(list, rule.category),
+            body = BuildItemMacroBody(list, rule.category, rule.stat),
             macroName = rule.macroName,
         }
     end

@@ -323,7 +323,8 @@ end
 -- Slash commands
 SLASH_BAGOFTRICKS1 = "/bot"
 SLASH_BAGOFTRICKS2 = "/bagoftricks"
-SlashCmdList = SlashCmdList or {}
-SlashCmdList["BAGOFTRICKS"] = function(msg)
-    BOT:HandleSlashCommand(msg)
+if SlashCmdList then
+    SlashCmdList["BAGOFTRICKS"] = function(msg)
+        BOT:HandleSlashCommand(msg)
+    end
 end

@@ -747,10 +747,15 @@ function MM:InitSettingsDialog()
     macroPanel:SetAllPoints(contentArea)
     macroPanel:Hide()
 
+    local graphicsPanel = CreateFrame("Frame", nil, contentArea)
+    graphicsPanel:SetAllPoints(contentArea)
+    graphicsPanel:Hide()
+
     local tabDefs = {
-        { id = "target", label = "Target Helper", panel = targetPanel },
-        { id = "items",  label = "Item Helper",   panel = potionPanel },
-        { id = "macro",  label = "Macro Helper",  panel = macroPanel },
+        { id = "target",   label = "Target Helper",   panel = targetPanel },
+        { id = "items",    label = "Item Helper",     panel = potionPanel },
+        { id = "macro",    label = "Macro Helper",    panel = macroPanel },
+        { id = "graphics", label = "Graphics Helper", panel = graphicsPanel },
     }
     local tabButtons = {}
 
@@ -786,6 +791,8 @@ function MM:InitSettingsDialog()
             MM:RefreshMacroHelperList()
         elseif tabId == "items" and MM.RefreshItemSettingsList then
             MM:RefreshItemSettingsList()
+        elseif tabId == "graphics" and MM.RefreshGraphicsHelperUI then
+            MM:RefreshGraphicsHelperUI()
         end
     end
 
@@ -931,7 +938,7 @@ function MM:InitSettingsDialog()
     -- ========================================================
     local itemHeader = potionPanel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     itemHeader:SetPoint("TOPLEFT", potionPanel, "TOPLEFT", 12, -14)
-    itemHeader:SetText("Auto Item Macros (least -> max):")
+    itemHeader:SetText("Auto Item Macros (Min/Max per macro):")
 
     local rescanBtn = CreateFrame("Button", nil, potionPanel, "UIPanelButtonTemplate")
     rescanBtn:SetSize(84, 20)
@@ -1312,8 +1319,142 @@ function MM:InitSettingsDialog()
         f:Hide()
     end)
 
+    -- ========================================================
+    -- Tab 4: Graphics Helper
+    -- ========================================================
+    local gfxHeader = graphicsPanel:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    gfxHeader:SetPoint("TOPLEFT", graphicsPanel, "TOPLEFT", 12, -12)
+    gfxHeader:SetText("Graphics Helper Macros")
+
+    local gfxSub = graphicsPanel:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    gfxSub:SetPoint("TOPLEFT", gfxHeader, "BOTTOMLEFT", 0, -4)
+    gfxSub:SetPoint("RIGHT", graphicsPanel, "RIGHT", -12, 0)
+    gfxSub:SetJustifyH("LEFT")
+    gfxSub:SetText("Create ready-to-use graphics macros or pick them up directly onto your action bars.")
+
+    -- Card 1: Ground Clutter Toggle
+    local clutterCard = CreateFrame("Frame", nil, graphicsPanel, "BackdropTemplate")
+    clutterCard:SetPoint("TOPLEFT", gfxSub, "BOTTOMLEFT", 0, -10)
+    clutterCard:SetPoint("RIGHT", graphicsPanel, "RIGHT", -12, 0)
+    clutterCard:SetHeight(112)
+    ApplyBackdrop(clutterCard, 0.09, 0.11, 0.14, 0.95, 0.28, 0.34, 0.42, 0.9, true)
+
+    local clutterTitle = clutterCard:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    clutterTitle:SetPoint("TOPLEFT", clutterCard, "TOPLEFT", 10, -8)
+    clutterTitle:SetText("|cff66CCFFGround Clutter Toggle|r  |cff888888(" .. MM.GRAPHICS_CLUTTER_MACRO_NAME .. ")|r")
+
+    local clutterStatus = clutterCard:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    clutterStatus:SetPoint("TOPRIGHT", clutterCard, "TOPRIGHT", -10, -9)
+    clutterStatus:SetJustifyH("RIGHT")
+    f.gfxClutterStatus = clutterStatus
+
+    local clutterDesc = clutterCard:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    clutterDesc:SetPoint("TOPLEFT", clutterTitle, "BOTTOMLEFT", 0, -6)
+    clutterDesc:SetPoint("RIGHT", clutterCard, "RIGHT", -10, 0)
+    clutterDesc:SetJustifyH("LEFT")
+    clutterDesc:SetWordWrap(true)
+    clutterDesc:SetText("Toggles groundEffectDensity and groundEffectDist between your current values and minimum (16 / 1) to make herbs, ores, and ground objects easier to spot.")
+
+    local clutterSyncBtn = CreateFrame("Button", nil, clutterCard, "UIPanelButtonTemplate")
+    clutterSyncBtn:SetSize(116, 22)
+    clutterSyncBtn:SetPoint("BOTTOMLEFT", clutterCard, "BOTTOMLEFT", 10, 10)
+    clutterSyncBtn:SetText("Create / Sync")
+    clutterSyncBtn:SetScript("OnClick", function()
+        MM:SyncGraphicsMacro("clutter")
+        if MM.RefreshGraphicsHelperUI then MM:RefreshGraphicsHelperUI() end
+    end)
+
+    local clutterPickupBtn = CreateFrame("Button", nil, clutterCard, "UIPanelButtonTemplate")
+    clutterPickupBtn:SetSize(80, 22)
+    clutterPickupBtn:SetPoint("LEFT", clutterSyncBtn, "RIGHT", 6, 0)
+    clutterPickupBtn:SetText("Pick Up")
+    clutterPickupBtn:SetScript("OnClick", function()
+        MM:PickupGraphicsMacro("clutter")
+    end)
+
+    local clutterToggleBtn = CreateFrame("Button", nil, clutterCard, "UIPanelButtonTemplate")
+    clutterToggleBtn:SetSize(92, 22)
+    clutterToggleBtn:SetPoint("LEFT", clutterPickupBtn, "RIGHT", 6, 0)
+    clutterToggleBtn:SetText("Toggle Now")
+    clutterToggleBtn:SetScript("OnClick", function()
+        MM:ToggleGroundClutter()
+    end)
+
+    -- Card 2: Above-Max Graphics
+    local ultraCard = CreateFrame("Frame", nil, graphicsPanel, "BackdropTemplate")
+    ultraCard:SetPoint("TOPLEFT", clutterCard, "BOTTOMLEFT", 0, -10)
+    ultraCard:SetPoint("RIGHT", graphicsPanel, "RIGHT", -12, 0)
+    ultraCard:SetHeight(128)
+    ApplyBackdrop(ultraCard, 0.09, 0.11, 0.14, 0.95, 0.28, 0.34, 0.42, 0.9, true)
+
+    local ultraTitle = ultraCard:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    ultraTitle:SetPoint("TOPLEFT", ultraCard, "TOPLEFT", 10, -8)
+    ultraTitle:SetText("|cffFFCC44Above-Max Graphics|r  |cff888888(" .. MM.GRAPHICS_ULTRA_MACRO_NAME .. ")|r")
+
+    local ultraDesc = ultraCard:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    ultraDesc:SetPoint("TOPLEFT", ultraTitle, "BOTTOMLEFT", 0, -6)
+    ultraDesc:SetPoint("RIGHT", ultraCard, "RIGHT", -10, 0)
+    ultraDesc:SetJustifyH("LEFT")
+    ultraDesc:SetWordWrap(true)
+    ultraDesc:SetText("Pushes graphics CVars above UI maximums: groundEffectDensity=256, groundEffectFade=370, groundEffectDist=500, lodObjectFadeScale=200, lodObjectCullSize=8, terrainLodDist=1000, ResampleAlwaysSharpen=1, reflectionMode=3, weatherdensity=3.")
+
+    local ultraSyncBtn = CreateFrame("Button", nil, ultraCard, "UIPanelButtonTemplate")
+    ultraSyncBtn:SetSize(116, 22)
+    ultraSyncBtn:SetPoint("BOTTOMLEFT", ultraCard, "BOTTOMLEFT", 10, 10)
+    ultraSyncBtn:SetText("Create / Sync")
+    ultraSyncBtn:SetScript("OnClick", function()
+        MM:SyncGraphicsMacro("ultra")
+        if MM.RefreshGraphicsHelperUI then MM:RefreshGraphicsHelperUI() end
+    end)
+
+    local ultraPickupBtn = CreateFrame("Button", nil, ultraCard, "UIPanelButtonTemplate")
+    ultraPickupBtn:SetSize(80, 22)
+    ultraPickupBtn:SetPoint("LEFT", ultraSyncBtn, "RIGHT", 6, 0)
+    ultraPickupBtn:SetText("Pick Up")
+    ultraPickupBtn:SetScript("OnClick", function()
+        MM:PickupGraphicsMacro("ultra")
+    end)
+
+    local ultraApplyBtn = CreateFrame("Button", nil, ultraCard, "UIPanelButtonTemplate")
+    ultraApplyBtn:SetSize(92, 22)
+    ultraApplyBtn:SetPoint("LEFT", ultraPickupBtn, "RIGHT", 6, 0)
+    ultraApplyBtn:SetText("Apply Now")
+    ultraApplyBtn:SetScript("OnClick", function()
+        MM:ApplyAboveMaxGraphics()
+    end)
+
+    -- Live CVar readout
+    local gfxReadout = graphicsPanel:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    gfxReadout:SetPoint("TOPLEFT", ultraCard, "BOTTOMLEFT", 4, -10)
+    gfxReadout:SetPoint("RIGHT", graphicsPanel, "RIGHT", -12, 0)
+    gfxReadout:SetJustifyH("LEFT")
+    f.gfxReadout = gfxReadout
+
     SetActiveTab("target")
     self.settingsFrame = f
+end
+
+function MM:RefreshGraphicsHelperUI()
+    local f = self.settingsFrame
+    if not f then return end
+
+    local density, dist = self:GetCurrentGroundClutterCVars()
+    local isMin = self.db and self.db.graphics and self.db.graphics.groundClutterMinimized
+
+    if f.gfxClutterStatus then
+        if isMin then
+            f.gfxClutterStatus:SetText("|cffFFCC33Minimized|r")
+        else
+            f.gfxClutterStatus:SetText("|cff33FF66Normal|r")
+        end
+    end
+
+    if f.gfxReadout then
+        f.gfxReadout:SetText(string.format(
+            "Current CVars:  groundEffectDensity = %d   |   groundEffectDist = %d",
+            density, dist
+        ))
+    end
 end
 
 function MM:RefreshItemSettingsList()
@@ -1396,10 +1537,12 @@ function MM:RefreshItemSettingsList()
                 headers[headerIdx] = hdr
             end
 
-            -- Default: General and the player's own class start expanded; other classes start collapsed
+            -- Default: General, the player's own class, and learned professions start expanded
             local isCollapsed = collapsedMap[grp.id]
             if isCollapsed == nil then
-                isCollapsed = (grp.id ~= "GENERAL") and (grp.id ~= playerClass)
+                local isOwnEng = (grp.id == "ENGINEERING") and self.PlayerHasEngineering and self:PlayerHasEngineering()
+                local isOwnEnch = (grp.id == "ENCHANTING") and self.PlayerHasEnchanting and self:PlayerHasEnchanting()
+                isCollapsed = (grp.id ~= "GENERAL") and (grp.id ~= playerClass) and (not isOwnEng) and (not isOwnEnch)
             end
 
             local activeCount = 0
@@ -1461,9 +1604,13 @@ function MM:RefreshItemSettingsList()
                         row.delBtn = delBtn
 
                         local editBtn = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
-                        editBtn:SetSize(40, 20)
+                        editBtn:SetSize(38, 20)
                         editBtn:SetText("Edit")
                         row.editBtn = editBtn
+
+                        local orderBtn = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
+                        orderBtn:SetSize(36, 20)
+                        row.orderBtn = orderBtn
 
                         local macroText = row:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
                         macroText:SetJustifyH("RIGHT")
@@ -1494,6 +1641,7 @@ function MM:RefreshItemSettingsList()
                         row.macroText:SetText("/mm trimshards")
 
                         row.delBtn:Hide()
+                        row.orderBtn:Hide()
                         row.editBtn:ClearAllPoints()
                         row.editBtn:SetPoint("RIGHT", row, "RIGHT", -4, 0)
                         row.editBtn:SetText("Trim")
@@ -1502,6 +1650,10 @@ function MM:RefreshItemSettingsList()
                                 MM:TrimExcessSoulShard(false)
                             end
                         end)
+
+                        row.macroText:ClearAllPoints()
+                        row.macroText:SetPoint("RIGHT", row.editBtn, "LEFT", -6, 0)
+                        row.label:SetPoint("RIGHT", row.macroText, "LEFT", -6, 0)
                     else
                         row.chk:SetChecked(rule.enabled and true or false)
                         row.chk:SetScript("OnClick", function(selfChk)
@@ -1537,11 +1689,42 @@ function MM:RefreshItemSettingsList()
                         row.editBtn:SetScript("OnClick", function()
                             MM:OpenItemRuleDialog(rule)
                         end)
-                    end
 
-                    row.macroText:ClearAllPoints()
-                    row.macroText:SetPoint("RIGHT", row.editBtn, "LEFT", -6, 0)
-                    row.label:SetPoint("RIGHT", row.macroText, "LEFT", -6, 0)
+                        row.orderBtn:ClearAllPoints()
+                        row.orderBtn:SetPoint("RIGHT", row.editBtn, "LEFT", -3, 0)
+                        row.orderBtn:SetText(rule.highestFirst and "|cffFFCC44Max|r" or "|cff66CCFFMin|r")
+                        row.orderBtn:SetScript("OnClick", function()
+                            if InCombatLockdown() then
+                                MM:Print("Cannot change item sort order while in combat.")
+                                return
+                            end
+                            rule.highestFirst = not (rule.highestFirst and true or false)
+                            MM:SyncItemMacros()
+                            MM:RefreshUI()
+                            MM:RefreshItemSettingsList()
+                        end)
+                        row.orderBtn:SetScript("OnEnter", function(selfBtn)
+                            if not GameTooltip then return end
+                            GameTooltip:SetOwner(selfBtn, "ANCHOR_RIGHT")
+                            if rule.highestFirst then
+                                GameTooltip:AddLine("Sort Order: Most -> Least (Max First)", 1, 0.82, 0.25)
+                                GameTooltip:AddLine("Uses the strongest/highest-rank item first.", 0.85, 0.85, 0.85)
+                            else
+                                GameTooltip:AddLine("Sort Order: Least -> Most (Min First)", 0.4, 0.82, 1)
+                                GameTooltip:AddLine("Uses the weakest/lowest-rank item first.", 0.85, 0.85, 0.85)
+                            end
+                            GameTooltip:AddLine("Click to toggle for this macro.", 0.35, 0.95, 0.5)
+                            GameTooltip:Show()
+                        end)
+                        row.orderBtn:SetScript("OnLeave", function()
+                            if GameTooltip then GameTooltip:Hide() end
+                        end)
+                        row.orderBtn:Show()
+
+                        row.macroText:ClearAllPoints()
+                        row.macroText:SetPoint("RIGHT", row.orderBtn, "LEFT", -6, 0)
+                        row.label:SetPoint("RIGHT", row.macroText, "LEFT", -6, 0)
+                    end
 
                     row:Show()
                     yOffset = yOffset + rowH + rowGap
@@ -1574,6 +1757,9 @@ function MM:OpenSettingsDialog()
     self.settingsFrame.iconPreview:SetTexture(self:ResolveIconTexture(icon))
     self.settingsFrame.lockCheck:SetChecked(self.db.window.locked)
     self:RefreshItemSettingsList()
+    if self.RefreshGraphicsHelperUI then
+        self:RefreshGraphicsHelperUI()
+    end
     if self.RefreshMacroHelperList then
         self:RefreshMacroHelperList()
     end
@@ -1681,7 +1867,7 @@ end
 -- ============================================================
 function MM:InitItemRuleDialog()
     local f = CreateFrame("Frame", "MacromindItemRuleFrame", UIParent, "BackdropTemplate")
-    f:SetSize(380, 332)
+    f:SetSize(380, 348)
     f:SetPoint("CENTER")
     f:SetFrameStrata("FULLSCREEN_DIALOG")
     f:SetMovable(true)
@@ -1749,9 +1935,41 @@ function MM:InitItemRuleDialog()
     filterBox:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
     f.filterBox = filterBox
 
+    -- Exclude buff food/drink checkbox (shown for Food / Water)
+    local excludeBuffCheck = CreateFrame("CheckButton", nil, f, "UICheckButtonTemplate")
+    excludeBuffCheck:SetPoint("TOPLEFT", catLabel, "BOTTOMLEFT", -2, -12)
+    local excludeBuffLabel = excludeBuffCheck:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    excludeBuffLabel:SetPoint("LEFT", excludeBuffCheck, "RIGHT", 4, 0)
+    excludeBuffLabel:SetText("Exclude food/drink that grants buffs (e.g. Well Fed)")
+    f.excludeBuffCheck = excludeBuffCheck
+
+    -- Multi-select Well Fed buff type checkboxes (shown for Well Fed Food)
+    local buffTypesContainer = CreateFrame("Frame", nil, f)
+    buffTypesContainer:SetPoint("TOPLEFT", catLabel, "BOTTOMLEFT", 0, -10)
+    buffTypesContainer:SetSize(352, 74)
+    buffTypesContainer:Hide()
+
+    local buffTypesHeader = buffTypesContainer:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    buffTypesHeader:SetPoint("TOPLEFT", buffTypesContainer, "TOPLEFT", 0, 0)
+    buffTypesHeader:SetText("Buff Types (leave all unchecked for Any Buff):")
+
+    f.buffTypeChecks = {}
+    for i, bt in ipairs(MM.BUFF_FOOD_TYPES or {}) do
+        local col = (i - 1) % 2
+        local rowIdx = math.floor((i - 1) / 2)
+        local cb = CreateFrame("CheckButton", nil, buffTypesContainer, "UICheckButtonTemplate")
+        cb:SetSize(20, 20)
+        cb:SetPoint("TOPLEFT", buffTypesContainer, "TOPLEFT", col * 172, -(14 + rowIdx * 20))
+        local lbl = cb:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        lbl:SetPoint("LEFT", cb, "RIGHT", 2, 0)
+        lbl:SetText(bt.label)
+        f.buffTypeChecks[bt.id] = cb
+    end
+    f.buffTypesContainer = buffTypesContainer
+
     -- Sort order checkbox
     local highCheck = CreateFrame("CheckButton", nil, f, "UICheckButtonTemplate")
-    highCheck:SetPoint("TOPLEFT", f, "TOPLEFT", 12, -182)
+    highCheck:SetPoint("TOPLEFT", f, "TOPLEFT", 12, -196)
     local highLabel = highCheck:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     highLabel:SetPoint("LEFT", highCheck, "RIGHT", 4, 0)
     highLabel:SetText("Use highest-value item first (unchecked = least to max)")
@@ -1811,23 +2029,51 @@ function MM:InitItemRuleDialog()
             catBtn:Enable()
         end
 
-        if f.selectedCategory == "scroll" or f.selectedCategory == "elixir" or f.selectedCategory == "poison" then
-            statLabel:SetText(f.selectedCategory == "poison" and "Poison Type:" or "Stat Filter:")
+        if f.selectedCategory == "scroll" or f.selectedCategory == "elixir" or f.selectedCategory == "poison" or f.selectedCategory == "dynamite" or f.selectedCategory == "bomb" or f.selectedCategory == "weapon_oil" then
+            if f.selectedCategory == "poison" then
+                statLabel:SetText("Poison Type:")
+            elseif f.selectedCategory == "dynamite" or f.selectedCategory == "bomb" then
+                statLabel:SetText("Cast Mode:")
+            elseif f.selectedCategory == "weapon_oil" then
+                statLabel:SetText("Oil Type:")
+            else
+                statLabel:SetText("Stat Filter:")
+            end
             statLabel:Show()
             statBtn:Show()
             statBtn:SetText(MM:GetStatLabel(f.selectedCategory, f.selectedStat or "any"))
             filterLabel:Hide()
             filterBox:Hide()
+            excludeBuffCheck:Hide()
+            buffTypesContainer:Hide()
+        elseif f.selectedCategory == "buff_food" then
+            statLabel:Hide()
+            statBtn:Hide()
+            filterLabel:Hide()
+            filterBox:Hide()
+            excludeBuffCheck:Hide()
+            buffTypesContainer:Show()
+        elseif f.selectedCategory == "food" or f.selectedCategory == "water" then
+            statLabel:Hide()
+            statBtn:Hide()
+            filterLabel:Hide()
+            filterBox:Hide()
+            excludeBuffCheck:Show()
+            buffTypesContainer:Hide()
         elseif f.selectedCategory == "custom" then
             statLabel:Hide()
             statBtn:Hide()
             filterLabel:Show()
             filterBox:Show()
+            excludeBuffCheck:Hide()
+            buffTypesContainer:Hide()
         else
             statLabel:Hide()
             statBtn:Hide()
             filterLabel:Hide()
             filterBox:Hide()
+            excludeBuffCheck:Hide()
+            buffTypesContainer:Hide()
         end
     end
     f.RefreshDynamicFields = RefreshDynamicFields
@@ -1848,6 +2094,12 @@ function MM:InitItemRuleDialog()
             f.selectedStat = "agility"
         elseif f.selectedCategory == "poison" then
             f.selectedStat = "instant"
+        elseif f.selectedCategory == "dynamite" or f.selectedCategory == "bomb" then
+            f.selectedStat = "reticle"
+        elseif f.selectedCategory == "weapon_oil" then
+            f.selectedStat = "wizard"
+        elseif f.selectedCategory == "buff_food" then
+            f.selectedStat = "any"
         end
         RefreshDynamicFields()
     end)
@@ -1858,6 +2110,12 @@ function MM:InitItemRuleDialog()
             list = MM.ELIXIR_STATS
         elseif f.selectedCategory == "poison" then
             list = MM.POISON_TYPES
+        elseif f.selectedCategory == "dynamite" or f.selectedCategory == "bomb" then
+            list = MM.DYNAMITE_MODES
+        elseif f.selectedCategory == "weapon_oil" then
+            list = MM.OIL_TYPES
+        elseif f.selectedCategory == "buff_food" then
+            list = MM.BUFF_FOOD_TYPES
         else
             list = MM.SCROLL_STATS
         end
@@ -1905,6 +2163,19 @@ function MM:InitItemRuleDialog()
         rule.stat = f.selectedStat or "any"
         rule.customFilter = MM:Trim(f.filterBox:GetText() or "")
         rule.highestFirst = f.highCheck:GetChecked() and true or false
+        rule.excludeBuffItems = (rule.category == "food" or rule.category == "water")
+            and (f.excludeBuffCheck:GetChecked() and true or false)
+            or false
+        if rule.category == "buff_food" then
+            local selected = {}
+            for buffId, cb in pairs(f.buffTypeChecks or {}) do
+                if cb:GetChecked() then
+                    selected[buffId] = true
+                end
+            end
+            rule.buffFoodTypes = selected
+            rule.stat = "any"
+        end
         local newIcon = MM:Trim(f.iconBox:GetText() or "")
         rule.icon = (newIcon ~= "") and newIcon or "INV_MISC_QUESTIONMARK"
 
@@ -1937,6 +2208,11 @@ function MM:OpenItemRuleDialog(rule)
     f.nameBox:SetText(rule.macroName or "MM Item")
     f.filterBox:SetText(rule.customFilter or "")
     f.highCheck:SetChecked(rule.highestFirst and true or false)
+    f.excludeBuffCheck:SetChecked(rule.excludeBuffItems and true or false)
+    local savedTypes = (type(rule.buffFoodTypes) == "table") and rule.buffFoodTypes or {}
+    for buffId, cb in pairs(f.buffTypeChecks or {}) do
+        cb:SetChecked((savedTypes[buffId] == true) or (rule.stat == buffId))
+    end
     local icon = self:GetItemRuleIcon(rule)
     f.iconBox:SetText(icon)
     f.iconPreview:SetTexture(self:ResolveIconTexture(icon))
@@ -2750,6 +3026,11 @@ local ITEM_PRESET_ICONS = {
     { icon = "INV_Potion_93", label = "Elixir (Gold)" },
     { icon = "Ability_Poisons", label = "Poison (Instant / Green)" },
     { icon = "Ability_Rogue_DualWeild", label = "Poison (Deadly)" },
+    { icon = "INV_Misc_Bomb_06", label = "Dynamite (Dense / Solid)" },
+    { icon = "INV_Misc_Bomb_03", label = "Dynamite (Ez-Thro / Heavy)" },
+    { icon = "INV_Misc_Bomb_09", label = "Bomb (Copper / Bronze / Iron)" },
+    { icon = "INV_Potion_105", label = "Wizard Oil (Purple)" },
+    { icon = "INV_Potion_100", label = "Mana Oil (Blue)" },
     { icon = "INV_Potion_41", label = "Flask (Red)" },
     { icon = "INV_Potion_24", label = "Protection Potion" },
     { icon = "INV_Misc_Bag_08", label = "Bag / Custom Item" },

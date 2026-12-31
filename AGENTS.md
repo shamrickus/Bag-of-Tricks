@@ -14,6 +14,7 @@
   - Options: `Settings.RegisterCanvasLayoutCategory` / `Settings.RegisterAddOnCategory` (fallback `InterfaceOptions_AddCategory`).
 - **Slash Commands Gotcha:** Blizzard's `ChatFrame_ImportListToHash` moves entries out of `SlashCmdList` into `hash_SlashCmdList` (and clears `SlashCmdList[key]`) on the first slash command executed, while leaving `_G["SLASH_<KEY><N>"]` intact.
 - **Protected Events:** Never register `COMBAT_LOG_EVENT_UNFILTERED` — it is protected in WoW Forever (`16001`) and triggers `ADDON_ACTION_FORBIDDEN` even inside `pcall`. Use `UNIT_SPELLCAST_SUCCEEDED` instead.
+- **Global Table Taint:** Never write `SlashCmdList = SlashCmdList or {}` (or reassign any Blizzard global table). Even when already truthy, reassigning `_G.SlashCmdList` taints the global variable and taints Blizzard's `ChatFrameEditBox` / `SlashCommands.lua`, breaking secret-value comparisons in built-in slash commands like `/tm !7`. Always use `if SlashCmdList then SlashCmdList[...] = ... end`.
 
 ## Directory Layout
 ```

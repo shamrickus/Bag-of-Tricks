@@ -18,6 +18,12 @@ local MM = {
     DEFAULT_TEMPLATE = "/targetexact <TargetName>\n/tm !7\n/targetlasttarget [dead]\n/cleartarget [dead]",
     DEFAULT_ICON = "INV_Misc_Spyglass_02",
     INITIAL_SLOT_COUNT = 3,
+    GRAPHICS_CLUTTER_MACRO_NAME = "MM GroundClutter",
+    GRAPHICS_CLUTTER_MACRO_ICON = "INV_Misc_Herb_01",
+    GRAPHICS_CLUTTER_MACRO_BODY = "/run BagOfTricks.Macromind:ToggleGroundClutter()",
+    GRAPHICS_ULTRA_MACRO_NAME = "MM UltraGfx",
+    GRAPHICS_ULTRA_MACRO_ICON = "INV_Misc_Spyglass_03",
+    GRAPHICS_ULTRA_MACRO_BODY = "/run for k,v in pairs({groundEffectDensity=256,groundEffectFade=370,groundEffectDist=500,lodObjectFadeScale=200,lodObjectCullSize=8,terrainLodDist=1000,ResampleAlwaysSharpen=1,reflectionMode=3,weatherdensity=3})do C_CVar.SetCVar(k,v)end",
 }
 
 BOT.Macromind = MM
@@ -215,6 +221,15 @@ function MM:InitDB()
                 rule.customFilter = type(rule.customFilter) == "string" and rule.customFilter or ""
                 rule.enabled = rule.enabled and true or false
                 rule.highestFirst = rule.highestFirst and true or false
+                rule.excludeBuffItems = rule.excludeBuffItems and true or false
+                if rule.category == "buff_food" then
+                    if type(rule.buffFoodTypes) ~= "table" then
+                        rule.buffFoodTypes = {}
+                        if type(rule.stat) == "string" and rule.stat ~= "" and rule.stat ~= "any" then
+                            rule.buffFoodTypes[rule.stat] = true
+                        end
+                    end
+                end
                 if type(rule.icon) ~= "string" or self:Trim(rule.icon) == "" then
                     rule.icon = "INV_MISC_QUESTIONMARK"
                 end
@@ -238,6 +253,13 @@ function MM:InitDB()
 
     if type(self.db.itemGroupCollapsed) ~= "table" then
         self.db.itemGroupCollapsed = {}
+    end
+
+    if type(self.db.graphics) ~= "table" then
+        self.db.graphics = {}
+    end
+    if self.db.graphics.groundClutterMinimized == nil then
+        self.db.graphics.groundClutterMinimized = false
     end
 
     if type(self.db.slots) ~= "table" then
@@ -544,6 +566,156 @@ function MM:ClearSlotCaptureKeybind(slotIndex)
     return self:SetSlotCaptureKeybind(slotIndex, nil)
 end
 
+-- ============================================================
+-- Graphics Helper (Ground Clutter Toggle & Above-Max Graphics)
+-- ============================================================
+local function GetCVarSafe(name)
+    if C_CVar and C_CVar.GetCVar then
+        return C_CVar.GetCVar(name)
+    elseif GetCVar then
+        return GetCVar(name)
+    end
+    return nil
+end
+
+local function SetCVarSafe(name, value)
+    if C_CVar and C_CVar.SetCVar then
+        return C_CVar.SetCVar(name, value)
+    elseif SetCVar then
+        return SetCVar(name, value)
+    end
+    return false
+end
+
+MM.ULTRA_GRAPHICS_CVARS = {
+    groundEffectDensity = 256,
+    groundEffectFade = 370,
+    groundEffectDist = 500,
+    lodObjectFadeScale = 200,
+    lodObjectCullSize = 8,
+    terrainLodDist = 1000,
+    ResampleAlwaysSharpen = 1,
+    reflectionMode = 3,
+    weatherdensity = 3,
+}
+
+MM.GROUND_CLUTTER_MIN_DENSITY = 16
+MM.GROUND_CLUTTER_MIN_DIST = 1
+
+function MM:GetCurrentGroundClutterCVars()
+    local density = tonumber(GetCVarSafe("groundEffectDensity")) or 0
+    local dist = tonumber(GetCVarSafe("groundEffectDist")) or 0
+    return density, dist
+end
+
+function MM:ToggleGroundClutter()
+    if not self.db then
+        self:InitDB()
+    end
+    local gfx = self.db.graphics
+    if type(gfx) ~= "table" then
+        gfx = {}
+        self.db.graphics = gfx
+    end
+
+    local curDensity, curDist = self:GetCurrentGroundClutterCVars()
+
+    -- If user manually raised CVars (e.g. via Above-Max macro) while marked minimized,
+    -- treat them as active so the next toggle captures the new values and minimizes again.
+    local minDens = tonumber(gfx.appliedMinDensity) or self.GROUND_CLUTTER_MIN_DENSITY
+    local minDist = tonumber(gfx.appliedMinDist) or self.GROUND_CLUTTER_MIN_DIST
+    if gfx.groundClutterMinimized and (curDensity > minDens or curDist > minDist) then
+        gfx.groundClutterMinimized = false
+    end
+
+    if not gfx.groundClutterMinimized then
+        gfx.savedGroundEffectDensity = curDensity
+        gfx.savedGroundEffectDist = curDist
+        gfx.groundClutterMinimized = true
+        SetCVarSafe("groundEffectDensity", self.GROUND_CLUTTER_MIN_DENSITY)
+        SetCVarSafe("groundEffectDist", self.GROUND_CLUTTER_MIN_DIST)
+        local actualDensity, actualDist = self:GetCurrentGroundClutterCVars()
+        gfx.appliedMinDensity = actualDensity
+        gfx.appliedMinDist = actualDist
+        self:Print(string.format(
+            "Ground clutter minimized (Density=%d, Dist=%d; saved %d / %d).",
+            actualDensity, actualDist, curDensity, curDist
+        ))
+    else
+        local restoreDensity = tonumber(gfx.savedGroundEffectDensity) or 64
+        local restoreDist = tonumber(gfx.savedGroundEffectDist) or 70
+        gfx.groundClutterMinimized = false
+        SetCVarSafe("groundEffectDensity", restoreDensity)
+        SetCVarSafe("groundEffectDist", restoreDist)
+        self:Print(string.format("Ground clutter restored (Density=%d, Dist=%d).", restoreDensity, restoreDist))
+    end
+
+    if self.RefreshGraphicsHelperUI then
+        self:RefreshGraphicsHelperUI()
+    end
+end
+
+function MM:ApplyAboveMaxGraphics()
+    for k, v in pairs(self.ULTRA_GRAPHICS_CVARS) do
+        SetCVarSafe(k, v)
+    end
+    if self.db and self.db.graphics then
+        self.db.graphics.groundClutterMinimized = false
+    end
+    self:Print("Applied Above-Max graphics CVars.")
+    if self.RefreshGraphicsHelperUI then
+        self:RefreshGraphicsHelperUI()
+    end
+end
+
+function MM:SyncGraphicsMacro(kind)
+    if InCombatLockdown and InCombatLockdown() then
+        self:Print("Cannot create or update macros while in combat.")
+        return false
+    end
+    if kind == "clutter" then
+        local ok = self:SyncSlotMacro({
+            macroName = self.GRAPHICS_CLUTTER_MACRO_NAME,
+            icon = self.GRAPHICS_CLUTTER_MACRO_ICON,
+            body = self.GRAPHICS_CLUTTER_MACRO_BODY,
+        })
+        if ok then
+            self:Print("Synced macro '" .. self.GRAPHICS_CLUTTER_MACRO_NAME .. "'.")
+        end
+        return ok
+    elseif kind == "ultra" then
+        local ok = self:SyncSlotMacro({
+            macroName = self.GRAPHICS_ULTRA_MACRO_NAME,
+            icon = self.GRAPHICS_ULTRA_MACRO_ICON,
+            body = self.GRAPHICS_ULTRA_MACRO_BODY,
+        })
+        if ok then
+            self:Print("Synced macro '" .. self.GRAPHICS_ULTRA_MACRO_NAME .. "'.")
+        end
+        return ok
+    end
+    return false
+end
+
+function MM:PickupGraphicsMacro(kind)
+    if InCombatLockdown and InCombatLockdown() then
+        self:Print("Cannot pick up macros while in combat.")
+        return
+    end
+    local name = (kind == "ultra") and self.GRAPHICS_ULTRA_MACRO_NAME or self.GRAPHICS_CLUTTER_MACRO_NAME
+    local idx = self:FindCharacterMacroIndex(name)
+    if not idx then
+        if self:SyncGraphicsMacro(kind) then
+            idx = self:FindCharacterMacroIndex(name)
+        end
+    end
+    if idx then
+        PickupMacro(idx)
+    else
+        self:Print("Unable to pick up '" .. name .. "' — character macro tab may be full.")
+    end
+end
+
 -- Global entry points invoked by BagOfTricks/Bindings.xml
 function _G.Macromind_CaptureTargetToSlot(slotIndex)
     if not enabled then
@@ -679,11 +851,17 @@ function MM:OnSlash(msg)
         if self.TrimExcessSoulShard then
             self:TrimExcessSoulShard(false)
         end
+    elseif cmd == "clutter" or cmd == "groundclutter" then
+        self:ToggleGroundClutter()
+    elseif cmd == "ultragfx" or cmd == "maxgfx" then
+        self:ApplyAboveMaxGraphics()
     elseif cmd == "help" then
         self:Print("Commands:")
         self:Print("  /bot mm — Toggle the floating Macromind window")
         self:Print("  /bot mm show | hide — Show or hide the window")
-        self:Print("  /bot mm settings — Open Target Helper, Item Helper, & Macro Helper settings")
+        self:Print("  /bot mm settings — Open Target, Item, Macro, & Graphics Helper settings")
+        self:Print("  /bot mm clutter — Toggle groundEffectDensity & groundEffectDist to/from minimum")
+        self:Print("  /bot mm ultragfx — Apply Above-Max graphics CVars")
         self:Print("  /bot mm trimshards — Destroy 1 excess Soul Shard beyond Soul/Reagent Bag capacity")
         self:Print("  /bot mm reset — Reset window position to screen center")
         self:Print("Tip: Click any slot's Bind button or open Options -> Keybindings -> Bag of Tricks: Macromind.")
